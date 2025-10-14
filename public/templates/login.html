@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoginPage</title>
+    <link rel="stylesheet" href="./static/css/login.css">
+    <link rel="icon" href="data:;base64,=">
+</head>
+
+<body>
+    <div class="overlay"></div>
+    <div class="email-auth">
+        <p class="title">OTP Verification</p>
+        <div class="inputs">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+        </div>
+        <p class="description">An OTP has been sent to the designated email. Please enter the OTP to login into your
+            account.</p>
+        <button type="button">Submit</button>
+    </div>
+    <div class="screen-image">
+        <main>
+            <div class="login">
+                <h1 class="title">Login</h1>
+                <span id="errorMessage">Invalid Username or Password</span>
+                <form id="loginForm" class="login-form" autocomplete="off">
+                    <div class="input-group">
+                        <label for="username">Username</label>
+                        <input type="text" name="username" id="username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" name="password" id="password" required>
+                    </div>
+                    <a class="forgot" id="forgot">Forgot password</a>
+                    <button type="submit" class="login-button">Submit</button>
+                    <a href="/register" class="register" id="register">Don't have an account? Register</a>
+                </form>
+            </div>
+        </main>
+        <footer>
+            <a href="http://www.freepik.com">Designed by macrovector / Freepik</a>
+            <a href='https://iconpacks.net/?utm_source=link-attribution&utm_content=10366'>Icon by Iconpacks</a>
+        </footer>
+    </div>
+    <div class="error-box client">
+        <p></p>
+        <img src="/static/img/error.webp">
+        <span></span>
+    </div>
+    <div class="error-box server">
+        <p>Server Error</p>
+        <img src="/static/img/error.webp">
+        <span>Something went wrong. Please try again after some time</span>
+    </div>
+    <div class="error-box network">
+        <p>Network Error</p>
+        <img src="/static/img/error.webp">
+        <span></span>
+    </div>
+    <script src="./static/js/login.js"></script>
+</body>
+
+</html>

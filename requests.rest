@@ -1,0 +1,50 @@
+GET http://localhost:8080/
+
+###
+
+GET http://localhost:8080/register
+
+###
+
+GET http://localhost:8080/login
+
+###
+
+POST http://localhost:8080/registerAuth
+Content-Type: application/json
+
+{
+    "username": "SpongeBb SquarePants",
+    "password": "123",
+    "email": "bob@gmail.com"
+}
+
+###
+
+POST http://localhost:8080/loginAuth
+Content-Type: application/json
+
+{
+    "username": "SpongeBob SquarePants",
+    "password": "123"
+}
+
+###
+GET http://localhost:8080/chat
+
+###
+
+GET http://localhost:8080/chat/roomsList
+
+###
+
+GET http://localhost:8080/chat/logout
+
+###
+
+POST http://localhost:8080/chat/selectRoom
+Content-Type: application/json
+
+{
+    "rm": "Hello"
+}

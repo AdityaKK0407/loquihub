@@ -1,0 +1,472 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.overlay {
+    position: fixed;
+    z-index: 5;
+    background: transparent;
+    background-color: hsla(0, 0%, 5%, 0.4);
+    backdrop-filter: blur(2px);
+    width: 100dvw;
+    height: 100dvh;
+    display: none;
+}
+
+.main-page {
+    display: flex;
+    height: 100dvh;
+    z-index: 1;
+}
+
+.sidebar {
+    position: relative;
+    background-color: hsla(0, 3%, 20%, 1);
+    border: 1px solid hsl(0, 0%, 0%);
+    width: 3%;
+    height: 100%;
+    margin-left: 0;
+}
+
+.sidebar img {
+    margin: 1px;
+    margin-top: 7px;
+    padding: 5px;
+    border-radius: 50%;
+}
+
+.sidebar img:active {
+    animation-name: sidebar-option-display;
+    animation-duration: 1ms;
+}
+
+.sidebar img:hover {
+    background-color: hsla(0, 0%, 100%, 0.2);
+}
+
+.sidebar img:active {
+    background-color: hsla(0, 0%, 100%, 0.6);
+}
+
+.sidebar-options {
+    position: absolute;
+    left: 3%;
+    background-color: hsla(0, 3%, 15%, 1);
+    width: 250px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2em;
+    transform: translateX(-100%);
+    z-index: 0;
+    visibility: hidden;
+}
+
+.sidebar-options p {
+    color: white;
+    font-size: 2em;
+}
+
+.sidebar-options button {
+    color: white;
+    background-color: hsla(180, 50%, 20%, 1);
+    padding: 10px 20px;
+    font-size: 1.2em;
+    margin-bottom: 1em;
+}
+
+.animate-sidebar {
+    animation: sidebar 0.5s ease-in-out forwards;
+}
+
+.animate-sidebar-reverse {
+    animation: sidebar-reverse 0.5s ease-in-out forwards;
+}
+
+@keyframes sidebar {
+    from {
+        visibility: hidden;
+        transform: translateX(-100%);
+    }
+    
+    to {
+        visibility: visible;
+        transform: translateX(0);
+    }
+}
+
+@keyframes sidebar-reverse {
+    from {
+        visibility: visible;
+        transform: translateX(0);
+    }
+    
+    to {
+        visibility: hidden;
+        transform: translateX(-100%);
+    }
+}
+
+.rooms-tab {
+    background-color: hsla(0, 0%, 0%, 0.774);
+    border: 1px solid hsl(0, 0%, 0%);
+    width: 20%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#title {
+    margin: 5px;
+    padding: 5px;
+    color: hsla(0, 0%, 96%, 0.9);
+    text-align: center;
+    font-size: 25px;
+}
+
+.searchbar {
+    background-color: hsla(0, 0%, 0%, 0.774);
+    width: 90%;
+    padding: 5px;
+    margin: 15px;
+    border-radius: 20px;
+    font-size: 20px;
+    color: hsla(0, 0%, 96%, 0.9);
+}
+
+.rooms-list {
+    height: 100%;
+    overflow: auto;
+}
+
+.rooms-list::-webkit-scrollbar {
+    display: none;
+}
+
+.rooms-list div {
+    display: block;
+    list-style-type: none;
+    padding: 15px 10rem 15px 1rem;
+    margin: 5px;
+    cursor: pointer;
+    border-bottom: 1px solid hsla(0, 0%, 100%, 0.2);
+    transition: background-color ease 0.2s;
+}
+
+.rooms-list p {
+    font-family: 'Roboto', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 4px 0;
+    color: hsla(0, 0%, 100%, 0.9)
+}
+
+.rooms-list span {
+    font-family: 'Merriweather', serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: hsla(0, 0%, 100%, 0.7);
+}
+
+.rooms-list div:hover {
+    background-color: hsla(0, 0%, 100%, 0.2);
+}
+
+.rooms-list div:active {
+    background-color: hsla(0, 0%, 100%, 0.6);
+}
+
+.new-room button {
+    margin: 20px;
+    padding: 10px;
+    font-size: 17px;
+    background-color: hsla(85, 56%, 32%, 0.73);
+    color: hsla(0, 0%, 100%, 0.95);
+    border: 2px solid hsla(0, 0%, 4%, 0.774);
+}
+
+.core-page {
+    position: relative;
+    width: 77%;
+    height: 100%;
+}
+
+.chatroom {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    display: none;
+}
+
+.description-bar {
+    background-color: hsla(0, 0%, 0%, 0.774);
+    border: 1px solid hsl(0, 0%, 0%);
+    height: 6em;
+}
+
+.description-bar span {
+    display: inline-block;
+    padding: 10px;
+    padding-left: 20px;
+    font-size: 2em;
+    color: white;
+}
+
+.message-area {
+    background-color: hsla(220, 10%, 24%, 0.925);
+    border: 1px solid hsl(0, 0%, 0%);
+    height: 33em;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.message-area::-webkit-scrollbar {
+    display: none;
+}
+
+.message-area div {
+    margin: 5px;
+    padding: 2px;
+    max-width: 60%;
+    border: 1px solid black;
+    border-radius: 0.7rem;
+}
+
+.left {
+    align-self: flex-start;
+    background-color: hsla(210, 80%, 20%, 0.6);
+}
+
+.right {
+    align-self: flex-end;
+    text-align: right;
+    background-color: hsla(150, 80%, 20%, 0.6);
+}
+
+.title {
+    color: hsla(310, 70%, 70%, 1);
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.data {
+    margin: 2px;
+    padding: 2px;
+    color: hsla(0, 100%, 100%, 1);
+    font-size: large;
+}
+
+.message-area span {
+    margin: 2px;
+    padding: 2px;
+    color: hsla(0, 10%, 80%, 0.8);
+    font-weight: lighter;
+}
+
+.send-message {
+    background-color: hsla(0, 0%, 7%, 0.84);
+    border: 1px solid hsl(0, 0%, 0%);
+    height: 4.6em;
+}
+
+.send-message form {
+    display: flex;
+    align-items: center;
+}
+
+.message-input {
+    background-color: inherit;
+    border-radius: 20px;
+    font-size: 15px;
+    padding: 10px;
+    margin: 15px;
+    width: 92%;
+    color: hsla(0, 0%, 96%, 0.9);
+}
+
+.send-button {
+    background-color: inherit;
+    border: none;
+    border-radius: 100%;
+    padding: 8px;
+    text-align: center;
+}
+
+.send-button:hover {
+    background-color: hsla(0, 0%, 100%, 0.2);
+}
+
+.send-button:active {
+    background-color: hsla(0, 0%, 100%, 0.6);
+}
+
+.buffer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: hsla(0, 0%, 0%, 0.84);
+    display: block;
+}
+
+.message-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    background-color: hsla(0, 5%, 30%, 0.9);
+    z-index: 10;
+    transform: translateY(-50%);
+    box-shadow: 3px 3px 10px;
+    display: none;
+}
+
+.create-room {
+    width: 30%;
+    height: 40%;
+}
+
+.create-room p {
+    font-size: 2em;
+    color: white;
+    text-align: center;
+    margin-top: 0.3em;
+    margin-bottom: 0.7em;
+}
+
+.create-room form {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    margin-left: 5px;
+}
+
+.create-room label {
+    display: block;
+    color: white;
+    font-size: 1.3em;
+}
+
+.create-room input {
+    display: block;
+    font-size: 1.2em;
+    margin-right: 0.4em;
+    padding: 2px 5px;
+    border-radius: 0.4em;
+    border: 0;
+    background-color: hsla(0, 0%, 50%, 1);
+}
+
+.create-room input:focus {
+    box-shadow: 0 0 0 2px hsla(60, 70%, 100%, 0.9);
+}
+
+.create-room button {
+    align-self: center;
+    padding: 5px 10px;
+    font-size: medium;
+    background-color: hsla(150, 80%, 20%, 0.6);
+    color: white;
+}
+
+.enter-room {
+    width: 30%;
+    height: 30%;
+}
+
+.enter-room p {
+    font-size: 2em;
+    color: white;
+    text-align: center;
+    margin-top: 0.3em;
+    margin-bottom: 0.7em;
+}
+
+.enter-room form {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    margin-left: 5px;
+}
+
+.enter-room label {
+    display: block;
+    color: white;
+    font-size: 1.3em;
+}
+
+.enter-room input {
+    display: block;
+    font-size: 1.2em;
+    margin-right: 0.4em;
+    padding: 2px 5px;
+    border-radius: 0.4em;
+    border: 0;
+    background-color: hsla(0, 0%, 50%, 1);
+}
+
+.enter-room input:focus {
+    box-shadow: 0 0 0 2px hsla(60, 70%, 100%, 0.9);
+}
+
+.enter-room button {
+    align-self: center;
+    padding: 5px 10px;
+    font-size: medium;
+    background-color: hsla(150, 80%, 20%, 0.6);
+    color: white;
+}
+
+.error-box {
+    width: 400px;
+    max-width: 80%;
+    padding: 20px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    background-color: hsla(0, 5%, 30%, 0.9);
+    z-index: 10;
+    transform: translate(-50%, -50%);
+    box-shadow: 3px 3px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.error-box p {
+    font-size: 2.3em;
+    color: white;
+    text-align: center;
+}
+
+.error-box img {
+    width: 28%;
+    height: 28%;
+    background: none;
+    margin: 1.5em;
+    object-fit: contain;
+}
+
+.error-box span {
+    display: block;
+    font-size: 1.3em;
+    color: white;
+}
+
+.client,
+.server,
+.network {
+    display: none;
+}

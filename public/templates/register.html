@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RegisterPage</title>
+    <link rel="stylesheet" href="./static/css/register.css">
+    <link rel="icon" href="data:;base64,=">
+</head>
+
+<body>
+    <div class="overlay"></div>
+    <div class="screen-image">
+        <main>
+            <div class="register">
+                <h1 class="title">Register</h1>
+                <span id="errorMessage"></span>
+                <form id="registerForm" class="register-form" autocomplete="off">
+                    <div class="input-group">
+                        <label for="username">Username</label>
+                        <input type="text" name="username" id="username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" name="password" id="password" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="re-password">Confirm Password</label>
+                        <input type="password" name="re-password" id="re-password" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <button type="submit" class="register-button">Submit</button>
+                    <a href="/login" class="login" id="login">Already registered? Login</a>
+                </form>
+            </div>
+        </main>
+        <footer>
+            <a href="http://www.freepik.com">Designed by macrovector / Freepik</a>
+            <a href='https://iconpacks.net/?utm_source=link-attribution&utm_content=10366'>Icon by Iconpacks</a>
+        </footer>
+    </div>
+    <div class="error-box server">
+        <p>Server Error</p>
+        <img src="/static/img/error.webp">
+        <span>Something went wrong. Please try again after some time</span>
+    </div>
+    <div class="error-box network">
+        <p>Network Error</p>
+        <img src="/static/img/error.webp">
+        <span></span>
+    </div>
+    <script src="./static/js/register.js"></script>
+</body>
+
+</html>

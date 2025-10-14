@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoquiHub</title>
+    <link rel="stylesheet" href="/static/css/chat.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Tagesschrift&display=swap"
+        rel="stylesheet">
+    <link rel="icon" href="data:;base64,=">
+
+</head>
+
+<body>
+    <div class="overlay"></div>
+    <div class="sidebar-options">
+        <p>{{ .Username }}</p>
+        <button type="button">Logout</button>
+    </div>
+    <div class="main-page">
+        <div class="sidebar">
+            <img src="/static/img/menu.svg">
+        </div>
+        <div class="rooms-tab">
+            <div>
+                <p id="title">Rooms</p>
+            </div>
+            <form id="search-room">
+                <input type="text" class="searchbar" id="searchbar" placeholder="Search chatroom" autocomplete="off">
+            </form>
+            <div id="rooms-list" class="rooms-list"></div>
+            <div class="new-room">
+                <button type="button" id="createRoom">
+                    Create Room
+                </button>
+            </div>
+        </div>
+        <div class="core-page">
+            <div class="chatroom">
+                <div class="description-bar">
+                    <span></span>
+                </div>
+                <div class="message-area" id="message-area"></div>
+                <div class="send-message">
+                    <form id="send-message-form">
+                        <input type="text" id="message-input" class="message-input" placeholder="Type a message"
+                            autocomplete="off">
+                        <button type="submit" class="send-button"><img src="/static/img/send.svg"></button>
+                    </form>
+                </div>
+            </div>
+            <div class="buffer"></div>
+            <div class="message-box create-room">
+                <p>Create New Room</p>
+                <form autocomplete="off">
+                    <label for="name">Room Name</label>
+                    <input type="text" name="name" id="name">
+                    <label for="password">Room Password</label>
+                    <input type="password" name="password" id="new_password">
+                    <button type="submit">Submit</button>
+                </form>
+            </div>
+            <div class="message-box enter-room">
+                <p></p>
+                <form autocomplete="off">
+                    <label for="password">Room Password</label>
+                    <input type="password" name="password" id="password">
+                    <button type="submit">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="error-box client">
+        <p></p>
+        <img src="/static/img/error.svg">
+        <span></span>
+    </div>
+    <div class="error-box server">
+        <p>Server Error</p>
+        <img src="/static/img/error.svg">
+        <span>Something went wrong. Please try again after some time</span>
+    </div>
+    <div class="error-box network">
+        <p>Network Error</p>
+        <img src="/static/img/error.svg">
+        <span></span>
+    </div>
+    <script src="/static/js/chat.js"></script>
+</body>
+
+</html>

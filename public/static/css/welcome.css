@@ -1,0 +1,44 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: hsl(240, 50%, 40%);
+}
+
+.main-header {
+    border-bottom: 2px solid black;
+    background-color: hsl(0, 10%, 70%);
+}
+
+.title {
+    color: white;
+    margin-top: 3%;
+    text-align: center;
+}
+
+.title h1 {
+    font-size: 3em;
+}
+
+.title p {
+    margin-top: 1em;
+    font-size: 1.2em;
+}
+
+.title button {
+    margin-top: 1em;
+    color: white;
+    background-color: hsl(100 100% 30%);
+    padding: 0.4em;
+    font-size: 1.35em;
+}
+
+.description {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
