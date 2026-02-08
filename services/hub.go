@@ -41,7 +41,7 @@ func (hub *Hub) Run() {
 			if !ok {
 				room = &Room{
 					name:      request.Room,
-					clients:   make(map[*Client]bool),
+					clients:   make(map[*Client]struct{}),
 					admin:     request.Client,
 					broadcast: make(chan views.Message),
 				}

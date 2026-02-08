@@ -13,6 +13,34 @@ body {
     background-color: hsl(0, 10%, 70%);
 }
 
+.navigation-bar {
+    height: 5rem;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+    padding: 0.3rem;
+    list-style-type: none;
+    align-items: center;
+}
+
+.logo {
+    font-size: 2.1rem;
+    margin-left: 0.78rem;
+    font-weight: 900;
+}
+
+.navigation-bar button {
+    background-color: hsl(100 100% 30%);
+    color: white;
+    padding: 0.4em;
+    font-size: 0.95rem;
+    margin-right: 2rem;
+}
+
+.navigation-bar button:hover {
+    background-color: hsl(100 100% 30% / 0.8);
+}
+
 .title {
     color: white;
     margin-top: 3%;
@@ -36,9 +64,12 @@ body {
     font-size: 1.35em;
 }
 
+.title button:hover {
+    background-color: hsl(100 100% 30% / 0.8);
+}
+
 .description {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
 }
-

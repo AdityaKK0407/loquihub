@@ -1,9 +1,6 @@
 /configs
 /tmp
-.rest
+*.rest
 
 /.vscode
 /.idea
-
-
-

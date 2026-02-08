@@ -7,7 +7,7 @@ import (
 
 type Room struct {
 	name      string
-	clients   map[*Client]bool
+	clients   map[*Client]struct{}
 	admin     *Client
 	broadcast chan views.Message
 }
@@ -18,7 +18,7 @@ type RoomRequest struct {
 }
 
 func (room *Room) addClient(client *Client) {
-	room.clients[client] = true
+	room.clients[client] = struct{}{}
 }
 
 func (room *Room) removeClient(client *Client) {
