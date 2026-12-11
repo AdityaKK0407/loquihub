@@ -11,6 +11,8 @@ const logoutButton = document.querySelector('.sidebar-options button');
 
 let isOpen = false;
 let rooms = [];
+let pendingRoom = '';
+let activeRoom = '';
 let socket = new WebSocket('/ws');
 
 socket.onopen = () => {
@@ -74,9 +76,51 @@ createRoomButton.addEventListener('click', () => {
     newRoomInput();
 })
 
+document.querySelector('.create-room form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    let room_name = document.querySelector('.create-room input#name').value;
+    let room_password = document.querySelector('.create-room input#new_password').value;
+    createNewRoom(room_name, room_password);
+});
+
+document.querySelector('.enter-room form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    let room_password = document.querySelector('.enter-room input#password').value;
+    renderRoom(pendingRoom, room_password);
+});
+
+function closeDialogs() {
+    const createRoom = document.querySelector('.create-room');
+    const enterRoom = document.querySelector('.enter-room');
+    if (createRoom.style.display !== 'block' && enterRoom.style.display !== 'block') {
+        return;
+    }
+    createRoom.style.display = 'none';
+    enterRoom.style.display = 'none';
+    document.querySelector('.create-room input#name').value = '';
+    document.querySelector('.create-room input#new_password').value = '';
+    document.querySelector('.enter-room input#password').value = '';
+    overlay.style.display = 'none';
+}
+
+overlay.addEventListener('click', closeDialogs);
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        closeDialogs();
+    }
+});
+
+document.querySelectorAll('.message-box .cancel').forEach(button => {
+    button.addEventListener('click', closeDialogs);
+});
+
 searchRoomBar.addEventListener('submit', async (event) => {
     event.preventDefault();
-    let room = document.getElementById('searchbar').value;
+    let room = document.getElementById('searchbar').value.trim();
+    if (room === '') {
+        return;
+    }
     if (!await roomExists(room)) {
         return;
     }
@@ -140,6 +184,11 @@ async function renderRoomsList() {
 
         name.textContent = room.name;
         admin.textContent = 'created by ' + room.admin;
+        if (room.name === activeRoom) {
+            roomDiv.classList.add('active');
+        }
+        roomDiv.dataset.initial = initialOf(room.name);
+        roomDiv.style.setProperty('--avatar', avatarColor(room.name));
 
         roomDiv.appendChild(name);
         roomDiv.appendChild(admin);
@@ -151,13 +200,7 @@ async function renderRoomsList() {
 function newRoomInput() {
     overlay.style.display = 'block';
     document.querySelector('.create-room').style.display = 'block';
-    const form = document.querySelector('.create-room form');
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        let room_name = document.querySelector('.create-room input#name').value;
-        let room_password = document.querySelector('.create-room input#new_password').value;
-        createNewRoom(room_name, room_password);
-    }, { once: true });
+    document.querySelector('.create-room input#name').focus();
 }
 
 async function createNewRoom(name, password) {
@@ -183,6 +226,7 @@ async function createNewRoom(name, password) {
             document.querySelector('.chatroom').style.display = 'flex';
             document.querySelector('.buffer').style.display = 'none';
             document.querySelector('.description-bar span').textContent = name;
+            activeRoom = name;
             overlay.style.display = 'none';
             chat.innerHTML = '';
             chat.scrollTop = chat.scrollHeight;
@@ -200,19 +244,14 @@ async function createNewRoom(name, password) {
 
 async function roomMember(name) {
     await getRoomsList();
-    rooms.forEach(room => {
-        if (room.name === name) {
-            return true
-        }
-    });
-    return false;
+    return rooms.some(room => room.name === name);
 }
 
 async function roomExists(room) {
     try {
-        const response = fetch('/chat/roomExists', {
+        const response = await fetch('/chat/roomExists', {
             method: 'POST',
-            body: JSON.stringify({ room: room }),
+            body: JSON.stringify({ name: room }),
             headers: { 'Content-Type': 'application/json' }
         });
         if (response.status === 500) {
@@ -225,6 +264,7 @@ async function roomExists(room) {
         }
         else if (response.status === 429) {
             handleNetworkError('Too many requests, wait for 5 seconds');
+            return false;
         }
         return true;
     }
@@ -234,16 +274,11 @@ async function roomExists(room) {
 }
 
 function roomAuth(room_name) {
+    pendingRoom = room_name;
     overlay.style.display = 'block';
     document.querySelector('.enter-room p').textContent = room_name;
     document.querySelector('.enter-room').style.display = 'block';
-    const form = document.querySelector('.enter-room form');
-
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        let room_password = document.querySelector('.enter-room input#password').value;
-        renderRoom(room_name, room_password);
-    }, { once: true });
+    document.querySelector('.enter-room input#password').focus();
 }
 
 async function renderRoom(name, password) {
@@ -271,6 +306,7 @@ async function renderRoom(name, password) {
         document.querySelector('.chatroom').style.display = 'flex';
         document.querySelector('.buffer').style.display = 'none';
         document.querySelector('.description-bar span').textContent = name;
+        activeRoom = name;
         overlay.style.display = 'none';
         renderRoomsList();
         chat.innerHTML = '';
@@ -298,6 +334,8 @@ function renderMessage(message) {
     }
     else {
         div.classList.add('left');
+        div.dataset.initial = initialOf(message.sender);
+        div.style.setProperty('--avatar', avatarColor(message.sender));
         title.innerText = message.sender;
         title.classList.add('title');
         div.appendChild(title);
@@ -306,6 +344,19 @@ function renderMessage(message) {
     div.appendChild(time);
 
     chat.appendChild(div);
+}
+
+function initialOf(name) {
+    const first = [...name.trim()][0];
+    return first ? first.toUpperCase() : '?';
+}
+
+function avatarColor(name) {
+    let hash = 0;
+    for (const char of name) {
+        hash = (hash * 31 + char.charCodeAt(0)) % 360;
+    }
+    return `hsl(${hash}, 55%, 45%)`;
 }
 
 function handleClientError(title, message) {

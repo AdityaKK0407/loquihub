@@ -8,9 +8,7 @@
     <link rel="stylesheet" href="/static/css/chat.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Tagesschrift&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="data:;base64,=">
 
 </head>
@@ -61,7 +59,10 @@
                     <input type="text" name="name" id="name">
                     <label for="password">Room Password</label>
                     <input type="password" name="password" id="new_password">
-                    <button type="submit">Submit</button>
+                    <div class="actions">
+                        <button type="button" class="cancel">Cancel</button>
+                        <button type="submit">Create</button>
+                    </div>
                 </form>
             </div>
             <div class="message-box enter-room">
@@ -69,7 +70,10 @@
                 <form autocomplete="off">
                     <label for="password">Room Password</label>
                     <input type="password" name="password" id="password">
-                    <button type="submit">Submit</button>
+                    <div class="actions">
+                        <button type="button" class="cancel">Cancel</button>
+                        <button type="submit">Join</button>
+                    </div>
                 </form>
             </div>
         </div>
