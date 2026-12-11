@@ -29,7 +29,8 @@ func SendEmail(email string, otp string) error {
 
 	d := gomail.NewDialer("smtp.gmail.com", 587, os.Getenv("SMTP_EMAIL"), os.Getenv("SMTP_PASSWORD"))
 	go func() {
-		if err := d.DialAndSend(m); err != nil {}
+		if err := d.DialAndSend(m); err != nil {
+		}
 	}()
 	return nil
 }

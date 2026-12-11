@@ -5,8 +5,8 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"io"
-	"os"
 	"math/big"
+	"os"
 )
 
 func GenerateRandomOTP() (string, error) {

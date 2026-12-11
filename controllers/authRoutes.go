@@ -1,13 +1,15 @@
 package controllers
 
 import (
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+
 	"github.com/AdityaKK0407/loquihub/helpers"
 	"github.com/AdityaKK0407/loquihub/models"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
-	"net/http"
-	"strings"
-	"time"
 )
 
 func HandleLogin(c *gin.Context) {
@@ -142,6 +144,7 @@ func HandleRegister(c *gin.Context) {
 	success, err := models.DBRegister(register.Username, register.Password, register.Email)
 
 	if err != nil {
+		fmt.Println(err)
 		c.JSON(http.StatusInternalServerError, nil)
 		return
 	}

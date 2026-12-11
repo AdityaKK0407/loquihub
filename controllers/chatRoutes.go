@@ -18,7 +18,7 @@ func ServeWS(c *gin.Context) {
 	}
 	username := c.GetString("username")
 
-	client := &services.Client{Username: username, Conn: conn, ActiveRoom: nil, Send: make(chan views.Message)}
+	client := &services.Client{Username: username, Conn: conn, ActiveRoom: nil, Send: make(chan views.Message, 16)}
 
 	services.Hubs.Register <- client
 
