@@ -50,7 +50,7 @@ func (room *Room) run() {
 				case client.Send <- msg:
 				default:
 					log.Printf("Room %s: %s is too slow, disconnecting", room.name, client.Username)
-					client.Conn.Close()
+					go client.disconnect("too slow")
 				}
 			}
 			room.mu.Unlock()

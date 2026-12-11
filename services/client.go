@@ -30,6 +30,12 @@ func (client *Client) setRoom(room *Room) {
 	client.mu.Unlock()
 }
 
+func (client *Client) disconnect(reason string) {
+	msg := websocket.FormatCloseMessage(websocket.ClosePolicyViolation, reason)
+	client.Conn.WriteControl(websocket.CloseMessage, msg, time.Now().Add(time.Second))
+	client.Conn.Close()
+}
+
 func (client *Client) ReadPump() {
 	defer func() {
 		Hubs.Unregister <- client
