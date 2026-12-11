@@ -35,13 +35,29 @@ body {
 .screen-image {
     min-height: 100vh;
     width: 100%;
-    background-image:
-        linear-gradient(rgba(11, 13, 20, 0.82), rgba(11, 13, 20, 0.92)),
-        url('/static/img/chat.png');
-    background-size: cover;
-    background-position: center;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 60% 50% at 15% 10%, rgba(99, 102, 241, 0.28), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 90% 95%, rgba(168, 85, 247, 0.22), transparent 70%),
+        var(--bg);
     display: flex;
     flex-direction: column;
+}
+
+.screen-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+    pointer-events: none;
+}
+
+.screen-image > main {
+    position: relative;
 }
 
 main {
@@ -175,23 +191,6 @@ main {
 }
 
 .login:hover {
-    color: var(--text);
-}
-
-footer {
-    display: flex;
-    justify-content: center;
-    gap: 2rem;
-    padding: 1rem;
-    font-size: 0.8rem;
-}
-
-footer a {
-    color: rgba(255, 255, 255, 0.45);
-    text-decoration: none;
-}
-
-footer a:hover {
     color: var(--text);
 }
 
