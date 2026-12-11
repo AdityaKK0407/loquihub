@@ -136,11 +136,17 @@ func ValidateRoomExists(name string) (bool, error) {
 	return count == 1, nil
 }
 
-func CreateNewRoom(name string, password string, admin string) error {
+func CreateNewRoom(name string, password string, admin string) (bool, error) {
 	hashedPassword, err := argon2id.CreateHash(password, argon2id.DefaultParams)
 	if err != nil {
-		return err
+		return false, err
 	}
+
+	tx, err := initializers.Pool.Begin(context.Background())
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback(context.Background())
 
 	sql := `
 		insert into rooms (room_name, room_password, admin_client)
@@ -149,11 +155,33 @@ func CreateNewRoom(name string, password string, admin string) error {
 		where client_username=$3
 	`
 
-	_, err = initializers.Pool.Exec(context.Background(), sql, name, hashedPassword, admin)
+	_, err = tx.Exec(context.Background(), sql, name, hashedPassword, admin)
 	if err != nil {
-		return err
+		if pgErr, ok := err.(*pgconn.PgError); ok {
+			if pgErr.Code == "23505" {
+				return false, nil
+			}
+		}
+		return false, err
 	}
-	return nil
+
+	sql = `
+		insert into clients_in_room (room_id, client_id, role)
+		select r.room_id, c.client_id, 'admin'
+		from rooms r, clients c
+		where room_name=$1 and client_username=$2
+	`
+
+	_, err = tx.Exec(context.Background(), sql, name, admin)
+	if err != nil {
+		return false, err
+	}
+
+	err = tx.Commit(context.Background())
+	if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 func RoomAuth(room string, password string) (bool, error) {
@@ -202,6 +230,7 @@ func AddUserToRoom(room string, user string, role string) error {
 		select r.room_id, c.client_id, $3
 		from rooms r, clients c
 		where room_name=$1 and client_username=$2
+		on conflict do nothing
 	`
 
 	_, err := initializers.Pool.Exec(context.Background(), sql, room, user, role)

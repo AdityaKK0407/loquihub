@@ -21,38 +21,60 @@ var Hubs = &Hub{
 	JoinRoom:   make(chan *RoomRequest),
 }
 
+func (hub *Hub) leaveRoom(client *Client) {
+	room := client.getRoom()
+	if room == nil {
+		return
+	}
+	if room.removeClient(client) == 0 {
+		delete(hub.Rooms, room.name)
+		close(room.done)
+	}
+	client.setRoom(nil)
+}
+
 func (hub *Hub) Run() {
 	for {
 		select {
 		case client := <-hub.Register:
+			old, ok := hub.Clients[client.Username]
+			if ok {
+				old.Conn.Close()
+			}
 			hub.Clients[client.Username] = client
 
 		case client := <-hub.Unregister:
-			delete(hub.Clients, client.Username)
-			if client.ActiveRoom != nil {
-				client.ActiveRoom.removeClient(client)
-				if len(client.ActiveRoom.clients) == 0 {
-					delete(hub.Rooms, client.ActiveRoom.name)
-				}
+			if hub.Clients[client.Username] == client {
+				delete(hub.Clients, client.Username)
 			}
+			hub.leaveRoom(client)
+			close(client.Send)
 
 		case request := <-hub.JoinRoom:
+			client, ok := hub.Clients[request.Username]
+			if !ok {
+				request.Reply <- false
+				continue
+			}
+
 			room, ok := hub.Rooms[request.Room]
 			if !ok {
 				room = &Room{
 					name:      request.Room,
 					clients:   make(map[*Client]struct{}),
-					admin:     request.Client,
 					broadcast: make(chan views.Message),
+					done:      make(chan struct{}),
 				}
 				hub.Rooms[request.Room] = room
 				go room.run()
 			}
-			if request.Client.ActiveRoom != nil {
-				request.Client.ActiveRoom.removeClient(request.Client)
+
+			if client.getRoom() != room {
+				hub.leaveRoom(client)
+				room.addClient(client)
+				client.setRoom(room)
 			}
-			room.addClient(request.Client)
-			request.Client.ActiveRoom = room
+			request.Reply <- true
 		}
 	}
 }

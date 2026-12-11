@@ -2,16 +2,31 @@ package services
 
 import (
 	"encoding/json"
+	"sync"
+	"time"
+
 	"github.com/AdityaKK0407/loquihub/views"
 	"github.com/gorilla/websocket"
-	"time"
 )
 
 type Client struct {
 	Username   string
 	Conn       *websocket.Conn
-	ActiveRoom *Room
 	Send       chan views.Message
+	mu         sync.Mutex
+	activeRoom *Room
+}
+
+func (client *Client) getRoom() *Room {
+	client.mu.Lock()
+	defer client.mu.Unlock()
+	return client.activeRoom
+}
+
+func (client *Client) setRoom(room *Room) {
+	client.mu.Lock()
+	client.activeRoom = room
+	client.mu.Unlock()
 }
 
 func (client *Client) ReadPump() {
@@ -36,18 +51,20 @@ func (client *Client) ReadPump() {
 			continue
 		}
 
-		if client.ActiveRoom == nil {
-			break
+		room := client.getRoom()
+		if room == nil {
+			continue
 		}
-		client.ActiveRoom.broadcast <- views.Message{Text: message["message"], Sender: client.Username, Room: client.ActiveRoom.name, Time: time.Now().UTC(), IsSelf: false}
+
+		select {
+		case room.broadcast <- views.Message{Text: message["message"], Sender: client.Username, Room: room.name, Time: time.Now().UTC(), IsSelf: false}:
+		case <-room.done:
+		}
 	}
 }
 
 func (client *Client) WritePump() {
-	defer func() {
-		Hubs.Unregister <- client
-		client.Conn.Close()
-	}()
+	defer client.Conn.Close()
 
 	for msg := range client.Send {
 		msg.IsSelf = msg.Sender == client.Username

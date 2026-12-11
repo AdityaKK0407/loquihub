@@ -18,7 +18,7 @@ func ServeWS(c *gin.Context) {
 	}
 	username := c.GetString("username")
 
-	client := &services.Client{Username: username, Conn: conn, ActiveRoom: nil, Send: make(chan views.Message, 16)}
+	client := &services.Client{Username: username, Conn: conn, Send: make(chan views.Message, 16)}
 
 	services.Hubs.Register <- client
 
@@ -41,37 +41,23 @@ func CreateRoom(c *gin.Context) {
 	var room RoomAuth
 	c.Bind(&room)
 
-	exists, err := models.ValidateRoomExists(room.Name)
+	created, err := models.CreateNewRoom(room.Name, room.Password, username)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, nil)
 		return
 	}
 
-	if exists {
+	if !created {
 		c.JSON(http.StatusConflict, nil)
 		return
 	}
 
-	err = models.CreateNewRoom(room.Name, room.Password, username)
-	if err != nil {
+	reply := make(chan bool, 1)
+	services.Hubs.JoinRoom <- &services.RoomRequest{Room: room.Name, Username: username, Reply: reply}
+	if !<-reply {
 		c.JSON(http.StatusInternalServerError, nil)
 		return
 	}
-
-	err = models.AddUserToRoom(room.Name, username, "admin")
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
-		return
-	}
-
-	client, ok := services.Hubs.Clients[username]
-	if !ok {
-		c.JSON(http.StatusInternalServerError, nil)
-		return
-	}
-
-	roomReq := &services.RoomRequest{Room: room.Name, Client: client}
-	services.Hubs.JoinRoom <- roomReq
 
 	c.JSON(http.StatusOK, nil)
 }
@@ -134,12 +120,12 @@ func JoinRoom(c *gin.Context) {
 		}
 	}
 
-	client, ok := services.Hubs.Clients[username]
-	if !ok {
+	reply := make(chan bool, 1)
+	services.Hubs.JoinRoom <- &services.RoomRequest{Room: room.Name, Username: username, Reply: reply}
+	if !<-reply {
 		c.JSON(http.StatusInternalServerError, nil)
 		return
 	}
-	roomReq := &services.RoomRequest{Room: room.Name, Client: client}
 
 	messages, err := models.ReadMessages(room.Name, username)
 	if err != nil {
@@ -148,5 +134,4 @@ func JoinRoom(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"messages": messages})
-	services.Hubs.JoinRoom <- roomReq
 }
