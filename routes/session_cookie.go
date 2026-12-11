@@ -23,7 +23,7 @@ func DefineCookie(router *gin.Engine) {
 	store.Options(sessions.Options{
 		Path:     "/",
 		Domain:   "",
-		MaxAge:   int(6 * time.Hour),
+		MaxAge:   int((6 * time.Hour).Seconds()),
 		Secure:   false,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
