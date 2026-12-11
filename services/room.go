@@ -1,6 +1,7 @@
 package services
 
 import (
+	"log"
 	"sync"
 
 	"github.com/AdityaKK0407/loquihub/models"
@@ -40,6 +41,7 @@ func (room *Room) run() {
 		case msg := <-room.broadcast:
 			err := models.StoreMessage(msg)
 			if err != nil {
+				log.Printf("Room %s: message from %s not stored: %v", room.name, msg.Sender, err)
 				continue
 			}
 			room.mu.Lock()
@@ -47,6 +49,7 @@ func (room *Room) run() {
 				select {
 				case client.Send <- msg:
 				default:
+					log.Printf("Room %s: %s is too slow, disconnecting", room.name, client.Username)
 					client.Conn.Close()
 				}
 			}

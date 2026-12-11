@@ -61,12 +61,12 @@ registerForm.addEventListener('submit', async (event) => {
             headers: { 'Content-Type': 'application/json' }
         });
 
-        if (response.status === 500) {
+        if (response.status >= 500) {
             handleServerError();
         }
         else if (response.status === 400) {
             errorMessage.style.visibility = 'visible';
-            errorMessage.innerText = 'Password must be between 8 and 16 characters long';
+            errorMessage.innerText = 'Username must be up to 50 characters and password 8 to 16 characters';
         }
         else if (response.status === 409) {
             errorMessage.style.visibility = 'visible';

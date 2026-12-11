@@ -2,6 +2,7 @@ package services
 
 import (
 	"encoding/json"
+	"log"
 	"sync"
 	"time"
 
@@ -38,6 +39,9 @@ func (client *Client) ReadPump() {
 	for {
 		_, msg, err := client.Conn.ReadMessage()
 		if err != nil {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseNormalClosure, websocket.CloseNoStatusReceived) {
+				log.Printf("ReadPump %s: %v", client.Username, err)
+			}
 			break
 		}
 
@@ -70,6 +74,7 @@ func (client *Client) WritePump() {
 		msg.IsSelf = msg.Sender == client.Username
 		jsonMsg, err := json.Marshal(msg)
 		if err != nil {
+			log.Printf("WritePump %s: %v", client.Username, err)
 			continue
 		}
 		if err := client.Conn.WriteMessage(websocket.TextMessage, jsonMsg); err != nil {

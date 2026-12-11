@@ -1,10 +1,10 @@
 package controllers
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/AdityaKK0407/loquihub/helpers"
 	"github.com/AdityaKK0407/loquihub/models"
@@ -14,7 +14,10 @@ import (
 
 func HandleLogin(c *gin.Context) {
 	var login Login
-	c.BindJSON(&login)
+	if err := c.ShouldBindJSON(&login); err != nil {
+		c.JSON(http.StatusBadRequest, nil)
+		return
+	}
 
 	if login.Username == "" || login.Password == "" {
 		c.JSON(http.StatusBadRequest, nil)
@@ -22,9 +25,8 @@ func HandleLogin(c *gin.Context) {
 	}
 
 	success, err := models.DBLogin(login.Username, login.Password)
-
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
+		serverError(c, "HandleLogin", err)
 		return
 	}
 	if !success {
@@ -34,14 +36,20 @@ func HandleLogin(c *gin.Context) {
 
 	session := sessions.Default(c)
 	session.Set("username", login.Username)
-	session.Save()
+	if err := session.Save(); err != nil {
+		serverError(c, "HandleLogin session", err)
+		return
+	}
 
 	c.JSON(http.StatusOK, nil)
 }
 
 func ForgotPassword(c *gin.Context) {
 	var username Username
-	c.Bind(&username)
+	if err := c.ShouldBindJSON(&username); err != nil {
+		c.JSON(http.StatusBadRequest, nil)
+		return
+	}
 
 	if username.Username == "" {
 		c.JSON(http.StatusBadRequest, nil)
@@ -50,8 +58,7 @@ func ForgotPassword(c *gin.Context) {
 
 	exists, err := models.UsernameExists(username.Username)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
-
+		serverError(c, "ForgotPassword", err)
 		return
 	}
 
@@ -63,24 +70,23 @@ func ForgotPassword(c *gin.Context) {
 
 	email, err := models.GetEmail(username.Username)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
-
+		serverError(c, "ForgotPassword email", err)
 		return
 	}
 
 	otp, err := helpers.GenerateRandomOTP()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
+		serverError(c, "ForgotPassword otp", err)
 		return
 	}
 
 	if err = models.StoreOTP(username.Username, otp); err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
+		serverError(c, "ForgotPassword redis", err)
 		return
 	}
 
 	if err = helpers.SendEmail(email, otp); err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
+		serverError(c, "ForgotPassword send", err)
 		return
 	}
 
@@ -89,18 +95,24 @@ func ForgotPassword(c *gin.Context) {
 
 func VerifyEmailAuth(c *gin.Context) {
 	var auth OTPAuth
+	if err := c.ShouldBindJSON(&auth); err != nil {
+		c.JSON(http.StatusBadRequest, nil)
+		return
+	}
 
-	c.Bind(&auth)
+	if auth.Username == "" || auth.Code == "" {
+		c.JSON(http.StatusBadRequest, nil)
+		return
+	}
 
 	verified, err := models.GetOTP(auth.Username, auth.Code)
 	if err != nil {
 		if verified {
 			c.JSON(http.StatusGone, nil)
 			return
-		} else {
-			c.JSON(http.StatusInternalServerError, nil)
-			return
 		}
+		serverError(c, "VerifyEmailAuth", err)
+		return
 	}
 
 	if !verified {
@@ -109,22 +121,28 @@ func VerifyEmailAuth(c *gin.Context) {
 	}
 
 	if err = models.ClearOTP(auth.Username); err != nil {
-		c.JSON(http.StatusInternalServerError, nil)
+		serverError(c, "VerifyEmailAuth clear", err)
 		return
 	}
 
 	session := sessions.Default(c)
 	session.Set("username", auth.Username)
-	session.Save()
+	if err := session.Save(); err != nil {
+		serverError(c, "VerifyEmailAuth session", err)
+		return
+	}
 
 	c.JSON(http.StatusOK, nil)
 }
 
 func HandleRegister(c *gin.Context) {
 	var register Register
-	c.BindJSON(&register)
+	if err := c.ShouldBindJSON(&register); err != nil {
+		c.JSON(http.StatusBadRequest, nil)
+		return
+	}
 
-	if register.Username == "" || register.Email == "" {
+	if register.Username == "" || register.Email == "" || utf8.RuneCountInString(register.Username) > 50 {
 		c.JSON(http.StatusBadRequest, nil)
 		return
 	}
@@ -142,10 +160,8 @@ func HandleRegister(c *gin.Context) {
 	}
 
 	success, err := models.DBRegister(register.Username, register.Password, register.Email)
-
 	if err != nil {
-		fmt.Println(err)
-		c.JSON(http.StatusInternalServerError, nil)
+		serverError(c, "HandleRegister", err)
 		return
 	}
 	if !success {
@@ -155,7 +171,11 @@ func HandleRegister(c *gin.Context) {
 
 	session := sessions.Default(c)
 	session.Set("username", register.Username)
-	session.Save()
+	if err := session.Save(); err != nil {
+		serverError(c, "HandleRegister session", err)
+		return
+	}
+
 	c.JSON(http.StatusOK, nil)
 }
 
@@ -171,7 +191,10 @@ func LogoutUser(c *gin.Context) {
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	})
-	session.Save()
+	if err := session.Save(); err != nil {
+		serverError(c, "LogoutUser", err)
+		return
+	}
 
-	c.JSON(200, nil)
+	c.JSON(http.StatusOK, nil)
 }

@@ -41,7 +41,7 @@ loginForm.addEventListener('submit', async (event) => {
             headers: { 'Content-Type': 'application/json' }
         });
 
-        if (response.status === 500) {
+        if (response.status >= 500) {
             handleServerError();
         }
         else if (response.status === 401) {
@@ -74,8 +74,12 @@ forgotPassword.addEventListener('click', async () => {
         headers: { 'Content-Type': 'application/json' }
     });
     
-    if (response.status === 500) {
+    if (response.status >= 500) {
         handleServerError();
+        return;
+    }
+    else if (response.status === 429) {
+        handleNetworkError('Too many requests, wait for 5 seconds');
         return;
     }
     
@@ -98,7 +102,7 @@ function acceptInput() {
             headers: { 'Content-Type': 'application/json' }
         });
 
-        if (response.status === 500) {
+        if (response.status >= 500) {
             handleServerError();
         }
         else if (response.status === 401) {
@@ -107,7 +111,10 @@ function acceptInput() {
         else if (response.status === 410) {
             handleClientError('Timeout', 'Your request has been timed out. Please try again later');
         }
-        else {
+        else if (response.status === 429) {
+            handleNetworkError('Too many requests, wait for 5 seconds');
+        }
+        else if (response.status === 200) {
             location.assign('/chat');
         }
         document.querySelector('.overlay').style.display = 'none';

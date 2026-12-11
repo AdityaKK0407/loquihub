@@ -18,4 +18,8 @@ func ConnectDatabase() {
 	if err != nil {
 		log.Fatalf("Unable to connect to database: %v", err)
 	}
+
+	if err := Pool.Ping(context.Background()); err != nil {
+		log.Printf("Unable to reach database: %v", err)
+	}
 }

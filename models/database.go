@@ -53,7 +53,7 @@ func GetEmail(username string) (string, error) {
 	var byteEmail []byte
 
 	if err := row.Scan(&byteEmail); err != nil {
-		return "", nil
+		return "", err
 	}
 	return helpers.Decrypt(byteEmail)
 }
@@ -195,6 +195,9 @@ func RoomAuth(room string, password string) (bool, error) {
 	var hashedPassword string
 
 	if err := row.Scan(&hashedPassword); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, nil
+		}
 		return false, err
 	}
 

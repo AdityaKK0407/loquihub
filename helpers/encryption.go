@@ -4,6 +4,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"errors"
 	"io"
 	"math/big"
 	"os"
@@ -60,6 +61,9 @@ func Decrypt(ciphered []byte) (string, error) {
 		return "", err
 	}
 	nonceSize := gcmInstance.NonceSize()
+	if len(ciphered) < nonceSize {
+		return "", errors.New("encrypted value is too short")
+	}
 	nonce, cipheredText := ciphered[:nonceSize], ciphered[nonceSize:]
 	originalText, err := gcmInstance.Open(nil, nonce, cipheredText, nil)
 	if err != nil {

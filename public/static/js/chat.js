@@ -158,12 +158,13 @@ sendMessage.addEventListener('submit', (event) => {
 async function getRoomsList() {
     try {
         const response = await fetch('/chat/roomsList');
-        if (response.status === 500) {
+        if (response.status >= 500) {
             handleServerError();
             return;
         }
         else if (response.status === 429) {
             handleNetworkError('Too many requests, wait for 5 seconds');
+            return;
         }
         const data = await response.json();
         rooms = data.rooms;
@@ -211,7 +212,7 @@ async function createNewRoom(name, password) {
             headers: { 'Content-Type': 'application/json' }
         });
 
-        if (response.status === 500) {
+        if (response.status >= 500) {
             handleServerError();
             return;
         }
@@ -219,10 +220,14 @@ async function createNewRoom(name, password) {
             handleClientError('Room already exists', `New room '${name}' cannot be created as it already exists`);
             return;
         }
+        else if (response.status === 400) {
+            handleClientError('Invalid room', 'Room name (up to 50 characters) and password are required');
+            return;
+        }
         else if (response.status === 429) {
             handleNetworkError('Too many requests, wait for 5 seconds');
         }
-        else {
+        else if (response.status === 200) {
             document.querySelector('.chatroom').style.display = 'flex';
             document.querySelector('.buffer').style.display = 'none';
             document.querySelector('.description-bar span').textContent = name;
@@ -254,12 +259,16 @@ async function roomExists(room) {
             body: JSON.stringify({ name: room }),
             headers: { 'Content-Type': 'application/json' }
         });
-        if (response.status === 500) {
+        if (response.status >= 500) {
             handleServerError();
             return false;
         }
-        else if (response.status === 400) {
+        else if (response.status === 404) {
             handleClientError('Room not found', `Room '${room}' does not exist`);
+            return false;
+        }
+        else if (response.status !== 200) {
+            handleServerError();
             return false;
         }
         else if (response.status === 429) {
@@ -270,6 +279,7 @@ async function roomExists(room) {
     }
     catch (err) {
         handleNetworkError(err);
+        return false;
     }
 }
 
@@ -282,17 +292,24 @@ function roomAuth(room_name) {
 }
 
 async function renderRoom(name, password) {
-    const response = await fetch('/chat/joinRoom', {
-        method: 'POST',
-        body: JSON.stringify({ name: name, password: password }),
-        headers: { 'Content-Type': 'application/json' }
-    });
+    let response;
+    try {
+        response = await fetch('/chat/joinRoom', {
+            method: 'POST',
+            body: JSON.stringify({ name: name, password: password }),
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+    catch (error) {
+        handleNetworkError(error);
+        return;
+    }
 
-    if (response.status === 500) {
+    if (response.status >= 500) {
         handleServerError();
         return;
     }
-    else if (response.status === 400) {
+    else if (response.status === 404) {
         handleClientError('Room not found', `Room '${name}' does not exist`);
     }
     else if (response.status === 401) {
@@ -301,7 +318,7 @@ async function renderRoom(name, password) {
     else if (response.status === 429) {
         handleNetworkError('Too many requests, wait for 5 seconds');
     }
-    else {
+    else if (response.status === 200) {
         const data = await response.json();
         document.querySelector('.chatroom').style.display = 'flex';
         document.querySelector('.buffer').style.display = 'none';
