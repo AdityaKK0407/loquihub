@@ -32,7 +32,11 @@ func (client *Client) setRoom(room *Room) {
 
 func (client *Client) disconnect(reason string) {
 	msg := websocket.FormatCloseMessage(websocket.ClosePolicyViolation, reason)
-	client.Conn.WriteControl(websocket.CloseMessage, msg, time.Now().Add(time.Second))
+	err := client.Conn.WriteControl(websocket.CloseMessage, msg, time.Now().Add(time.Second))
+	if err != nil {
+		log.Printf("disconnect %s: %v", client.Username, err)
+	}
+	time.Sleep(2 * time.Second)
 	client.Conn.Close()
 }
 
@@ -45,7 +49,7 @@ func (client *Client) ReadPump() {
 	for {
 		_, msg, err := client.Conn.ReadMessage()
 		if err != nil {
-			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseNormalClosure, websocket.CloseNoStatusReceived) {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseNormalClosure, websocket.CloseNoStatusReceived, websocket.ClosePolicyViolation) {
 				log.Printf("ReadPump %s: %v", client.Username, err)
 			}
 			break
