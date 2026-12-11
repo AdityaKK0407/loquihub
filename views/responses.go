@@ -8,6 +8,7 @@ type Message struct {
 	Room   string    `json:"room"`
 	Time   time.Time `json:"time"`
 	IsSelf bool      `json:"isSelf"`
+	Notice string    `json:"notice,omitempty"`
 }
 
 type RoomList struct {

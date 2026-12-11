@@ -90,5 +90,8 @@ func (client *Client) WritePump() {
 		if err := client.Conn.WriteMessage(websocket.TextMessage, jsonMsg); err != nil {
 			break
 		}
+		if msg.Notice != "" {
+			go client.disconnect(msg.Notice)
+		}
 	}
 }

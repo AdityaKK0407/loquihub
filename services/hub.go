@@ -39,7 +39,11 @@ func (hub *Hub) Run() {
 		case client := <-hub.Register:
 			old, ok := hub.Clients[client.Username]
 			if ok {
-				go old.disconnect("opened in another tab")
+				select {
+				case old.Send <- views.Message{Notice: "opened in another tab"}:
+				default:
+					go old.disconnect("opened in another tab")
+				}
 			}
 			hub.Clients[client.Username] = client
 

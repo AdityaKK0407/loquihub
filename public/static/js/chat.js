@@ -21,6 +21,13 @@ socket.onopen = () => {
 
 socket.onmessage = (msg) => {
     let message = JSON.parse(msg.data);
+    if (message.notice) {
+        socket.onclose = null;
+        socket.close();
+        handleClientError('Signed out', 'LoquiHub was opened in another tab. Redirecting...');
+        setTimeout(() => location.assign('/'), 3000);
+        return;
+    }
     renderMessage(message);
     chat.scrollTop = chat.scrollHeight;
 };
